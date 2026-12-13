@@ -1,0 +1,64 @@
+<h2>Legacy Structural Directives (*ngIf, *ngFor, *ngSwitch)</h2>
+<p>Total Topics: <strong>{{ topics.length }}</strong> | Active Role: <strong>{{ role }}</strong></p>
+
+<!-- 1. *ngIf with ng-template -->
+<h3>1. *ngIf and &lt;ng-template&gt;</h3>
+<button (click)="changeRole('admin')">Admin</button>
+<button (click)="changeRole('student')">Student</button>
+<button (click)="changeRole('guest')">Guest</button>
+
+<div *ngIf="role === 'admin'; else checkStudent">
+  <p>Welcome Admin: You can edit all course topics.</p>
+</div>
+
+<ng-template #checkStudent>
+  <div *ngIf="role === 'student'; else guestTemplate">
+    <p>Welcome Student: You can view lessons and assignments.</p>
+  </div>
+</ng-template>
+
+<ng-template #guestTemplate>
+  <p>Welcome Guest: Please sign in to continue.</p>
+</ng-template>
+
+<!-- Property binding + event binding + *ngIf -->
+<button [disabled]="showExtraInfo" (click)="toggleExtraInfo()">Show Note</button>
+<button [disabled]="!showExtraInfo" (click)="toggleExtraInfo()">Hide Note</button>
+
+<p *ngIf="showExtraInfo">Note: *ngIf requires CommonModule in standalone components.</p>
+
+<hr>
+
+<!-- 2. *ngFor with trackBy and separate *ngIf for empty state -->
+<h3>2. *ngFor and trackBy</h3>
+<button (click)="clearTopics()">Clear Topics</button>
+<button (click)="restoreTopics()">Restore Topics</button>
+
+<ul *ngIf="topics.length > 0; else emptyTopicsTemplate">
+  <li *ngFor="let topic of topics; trackBy: trackByTopicId; let i = index; let isFirst = first; let isLast = last">
+    {{ i + 1 }}. {{ topic.name }} ({{ topic.level }})
+    <span *ngIf="isFirst">[First]</span>
+    <span *ngIf="isLast">[Last]</span>
+  </li>
+</ul>
+
+<ng-template #emptyTopicsTemplate>
+  <p>No topics to display right now.</p>
+</ng-template>
+
+<hr>
+
+<!-- 3. [ngSwitch] with *ngSwitchCase and *ngSwitchDefault -->
+<h3>3. [ngSwitch], *ngSwitchCase, *ngSwitchDefault</h3>
+<label for="legacyStatusSelect">Status: </label>
+<select id="legacyStatusSelect" [value]="status" (change)="changeStatus($event)">
+  <option value="idle">idle</option>
+  <option value="loading">loading</option>
+  <option value="done">done</option>
+</select>
+
+<div [ngSwitch]="status">
+  <p *ngSwitchCase="'loading'">Loading course data...</p>
+  <p *ngSwitchCase="'done'">All data loaded successfully.</p>
+  <p *ngSwitchDefault>Waiting for action.</p>
+</div>

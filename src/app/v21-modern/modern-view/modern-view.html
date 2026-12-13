@@ -1,0 +1,83 @@
+<h2>Modern Angular v21 Syntax (&#64;if, &#64;for, &#64;switch)</h2>
+
+<!-- @let: local template variable -->
+@let topicCount = topics.length;
+<p>Total Topics: <strong>{{ topicCount }}</strong> | Active Role: <strong>{{ role }}</strong></p>
+
+<!-- 1. @if / @else if / @else -->
+<h3>1. &#64;if / &#64;else if / &#64;else</h3>
+<button (click)="changeRole('admin')">Admin</button>
+<button (click)="changeRole('student')">Student</button>
+<button (click)="changeRole('guest')">Guest</button>
+
+@if (role === 'admin') {
+  <p>Welcome Admin: You can edit all course topics.</p>
+} @else if (role === 'student') {
+  <p>Welcome Student: You can view lessons and assignments.</p>
+} @else {
+  <p>Welcome Guest: Please sign in to continue.</p>
+}
+
+<!-- Property binding + event binding + @if -->
+<button [disabled]="showExtraInfo" (click)="toggleExtraInfo()">Show Note</button>
+<button [disabled]="!showExtraInfo" (click)="toggleExtraInfo()">Hide Note</button>
+
+@if (showExtraInfo) {
+  <p>Note: Built-in control flow needs no extra module imports.</p>
+}
+
+<hr>
+
+<!-- 2. @for with mandatory track + @empty -->
+<h3>2. &#64;for and &#64;empty</h3>
+<button (click)="clearTopics()">Clear Topics</button>
+<button (click)="restoreTopics()">Restore Topics</button>
+
+<ul>
+  @for (topic of topics; track topic.id; let i = $index, isFirst = $first, isLast = $last) {
+    <li>
+      {{ i + 1 }}. {{ topic.name }} ({{ topic.level }})
+      @if (isFirst) { <span>[First]</span> }
+      @if (isLast) { <span>[Last]</span> }
+    </li>
+  } @empty {
+    <li>No topics to display right now.</li>
+  }
+</ul>
+
+<hr>
+
+<!-- 3. @switch / @case / @default -->
+<h3>3. &#64;switch / &#64;case / &#64;default</h3>
+<label for="statusSelect">Status: </label>
+<select id="statusSelect" [value]="status" (change)="changeStatus($event)">
+  <option value="idle">idle</option>
+  <option value="loading">loading</option>
+  <option value="done">done</option>
+</select>
+
+@switch (status) {
+  @case ('loading') {
+    <p>Loading course data...</p>
+  }
+  @case ('done') {
+    <p>All data loaded successfully.</p>
+  }
+  @default {
+    <p>Waiting for action.</p>
+  }
+}
+
+<hr>
+
+<!-- 4. @defer block -->
+<h3>4. &#64;defer Block</h3>
+<button #deferBtn>Click or Focus Here to Load Deferred Content</button>
+
+@defer (on interaction(deferBtn)) {
+  <p>Deferred block loaded after interacting with the button!</p>
+} @placeholder {
+  <p>Placeholder shown before interaction.</p>
+} @loading {
+  <p>Loading deferred block...</p>
+}
